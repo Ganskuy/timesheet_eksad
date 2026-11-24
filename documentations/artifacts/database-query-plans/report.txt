@@ -1,0 +1,38 @@
+BEGIN
+INSERT 0 50000
+ANALYZE
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=745.22..745.24 rows=2 width=32) (actual time=1.207..1.207 rows=1 loops=1)
+   Group Key: project_id
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=290
+   ->  Bitmap Heap Scan on timesheets  (cost=65.65..728.43 rows=2239 width=20) (actual time=0.237..0.968 rows=2223 loops=1)
+         Recheck Cond: (work_date >= (CURRENT_DATE - 7))
+         Filter: (user_id = 1)
+         Heap Blocks: exact=278
+         Buffers: shared hit=290
+         ->  Bitmap Index Scan on timesheet_date  (cost=0.00..65.09 rows=2239 width=0) (actual time=0.200..0.200 rows=2223 loops=1)
+               Index Cond: (work_date >= (CURRENT_DATE - 7))
+               Buffers: shared hit=12
+ Planning:
+   Buffers: shared hit=66
+ Planning Time: 2.710 ms
+ Execution Time: 1.244 ms
+(16 rows)
+
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.41..2.30 rows=25 width=12) (actual time=0.014..0.037 rows=25 loops=1)
+   Buffers: shared hit=31
+   ->  Index Only Scan using timesheet_owner_date on timesheets  (cost=0.41..3766.66 rows=50001 width=12) (actual time=0.014..0.035 rows=25 loops=1)
+         Index Cond: (user_id = 1)
+         Heap Fetches: 25
+         Buffers: shared hit=31
+ Planning:
+   Buffers: shared hit=12
+ Planning Time: 0.059 ms
+ Execution Time: 0.044 ms
+(10 rows)
+
+ROLLBACK

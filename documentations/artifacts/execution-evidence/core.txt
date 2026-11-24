@@ -1,0 +1,13 @@
+OpenAPI contract PASS (12 paths)
+test_AT01_sessions (__main__.Acceptance.test_AT01_sessions) ... ok
+test_AT02_users (__main__.Acceptance.test_AT02_users) ... ok
+test_AT03_crud (__main__.Acceptance.test_AT03_crud) ... ok
+test_AT04_ownership (__main__.Acceptance.test_AT04_ownership) ... ok
+test_AT05_report (__main__.Acceptance.test_AT05_report) ... ok
+test_duplicate_race (__main__.Acceptance.test_duplicate_race) ... ok
+test_missing_csrf (__main__.Acceptance.test_missing_csrf) ... ok
+test_pagination_and_filters (__main__.Acceptance.test_pagination_and_filters) ... ok
+test_session_stays_revoked_after_reactivation (__main__.Acceptance.test_session_stays_revoked_after_reactivation) ... ok
+Ran 9 tests in 9.510s
+OK
+PASS: PostgreSQL and backend restart preserve authenticated session and committed activity

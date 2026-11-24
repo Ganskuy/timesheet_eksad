@@ -1,0 +1,20 @@
+[
+  {
+    "trial": 1,
+    "exitCode": 0,
+    "httpRequests": 672,
+    "failed": 0
+  },
+  {
+    "trial": 2,
+    "exitCode": 0,
+    "httpRequests": 752,
+    "failed": 0
+  },
+  {
+    "trial": 3,
+    "exitCode": 0,
+    "httpRequests": 626,
+    "failed": 0
+  }
+]

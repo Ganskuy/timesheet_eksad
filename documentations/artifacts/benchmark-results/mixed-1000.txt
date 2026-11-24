@@ -1,0 +1,113 @@
+Rows: 1000; PostgreSQL reader; no separate warm-up; epoch 1795495972
+ Container eksad-test-b8af8266852c-benchmark-run-85768e36cf7f Creating 
+ Container eksad-test-b8af8266852c-benchmark-run-85768e36cf7f Created 
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: /work/mixed.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 3 max VUs, 45s max duration (incl. graceful stop):
+              * default: 3 looping VUs for 15s (gracefulStop: 30s)
+
+
+running (01.0s), 3/3 VUs, 0 complete and 0 interrupted iterations
+default   [   7% ] 3 VUs  01.0s/15s
+
+running (02.0s), 3/3 VUs, 4 complete and 0 interrupted iterations
+default   [  13% ] 3 VUs  02.0s/15s
+
+running (03.0s), 3/3 VUs, 16 complete and 0 interrupted iterations
+default   [  20% ] 3 VUs  03.0s/15s
+
+running (04.0s), 3/3 VUs, 31 complete and 0 interrupted iterations
+default   [  27% ] 3 VUs  04.0s/15s
+
+running (05.0s), 3/3 VUs, 44 complete and 0 interrupted iterations
+default   [  33% ] 3 VUs  05.0s/15s
+
+running (06.0s), 3/3 VUs, 56 complete and 0 interrupted iterations
+default   [  40% ] 3 VUs  06.0s/15s
+
+running (07.0s), 3/3 VUs, 69 complete and 0 interrupted iterations
+default   [  47% ] 3 VUs  07.0s/15s
+
+running (08.0s), 3/3 VUs, 81 complete and 0 interrupted iterations
+default   [  53% ] 3 VUs  08.0s/15s
+
+running (09.0s), 3/3 VUs, 96 complete and 0 interrupted iterations
+default   [  60% ] 3 VUs  09.0s/15s
+
+running (10.0s), 3/3 VUs, 109 complete and 0 interrupted iterations
+default   [  67% ] 3 VUs  10.0s/15s
+
+running (11.0s), 3/3 VUs, 124 complete and 0 interrupted iterations
+default   [  73% ] 3 VUs  11.0s/15s
+
+running (12.0s), 3/3 VUs, 136 complete and 0 interrupted iterations
+default   [  80% ] 3 VUs  12.0s/15s
+
+running (13.0s), 3/3 VUs, 151 complete and 0 interrupted iterations
+default   [  87% ] 3 VUs  13.0s/15s
+
+running (14.0s), 3/3 VUs, 163 complete and 0 interrupted iterations
+default   [  93% ] 3 VUs  14.0s/15s
+
+running (15.0s), 3/3 VUs, 178 complete and 0 interrupted iterations
+default   [ 100% ] 3 VUs  15.0s/15s
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    http_req_duration{operation:report}
+    ✓ 'p(95)<500' p(95)=9.94ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 728     47.907522/s
+    checks_succeeded...: 100.00% 728 out of 728
+    checks_failed......: 0.00%   0 out of 728
+
+    ✓ csrf status
+    ✓ login status
+    ✓ projects status
+    ✓ list status
+    ✓ report status
+    ✓ create status
+    ✓ update status
+    ✓ delete status
+
+    HTTP
+    http_req_duration..............: avg=12.06ms  med=4.96ms   p(95)=17.36ms  p(99)=141.05ms max=822.92ms
+      { expected_response:true }...: avg=12.06ms  med=4.96ms   p(95)=17.36ms  p(99)=141.05ms max=822.92ms
+      { operation:report }.........: avg=5.21ms   med=4.35ms   p(95)=9.94ms   p(99)=21.68ms  max=27.36ms 
+    http_req_failed................: 0.00%  0 out of 728
+    http_reqs......................: 728    47.907522/s
+
+    EXECUTION
+    iteration_duration.............: avg=251.31ms med=223.09ms p(95)=259.87ms p(99)=1.72s    max=1.76s   
+    iterations.....................: 181    11.911073/s
+    vus............................: 3      min=3        max=3
+    vus_max........................: 3      min=3        max=3
+
+    NETWORK
+    data_received..................: 1.0 MB 67 kB/s
+    data_sent......................: 244 kB 16 kB/s
+
+
+
+
+running (15.2s), 0/3 VUs, 181 complete and 0 interrupted iterations
+default ✓ [ 100% ] 3 VUs  15s

@@ -1,0 +1,11 @@
+flowchart LR
+ subgraph Host
+ B[Browser] --> N[Nginx]
+ end
+ subgraph PrivateNetwork
+ N --> A[Spring application]
+ A --> P[(Users, sessions and entries)]
+ P -->|timesheets and catch-up barriers| W[Logical decoder]
+ W --> M[(Reporting fields and LSN)]
+ M -->|authorized reporting only| A
+ end

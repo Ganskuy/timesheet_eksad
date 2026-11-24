@@ -1,0 +1,7 @@
+# CDC recovery
+
+1. Read the worker log, health and retained WAL. Check `SELECT slot_name,active,wal_status,restart_lsn,confirmed_flush_lsn FROM pg_replication_slots;`. Check that a single worker owns the slot. Losing PostgreSQL credentials, the replica-set primary or the plugin is a different fault from missing WAL.
+2. For a transient MongoDB or database outage restore connectivity, then `docker compose --profile cdc restart cdc-worker`. Wait for its new barrier and run `python3 main.py reconcile` during a quiet interval. A continuing PostgreSQL report is available when REPORT_SOURCE=postgresql.
+3. If the slot is lost or an initial snapshot failed before checkpoint creation, preserve authoritative PostgreSQL and a backup. Stop the worker and select PostgreSQL reporting. Confirm the target cluster, slot, projection collection and checkpoint record. Save their current positions for diagnosis.
+4. Reinitialization is destructive to the projection. After operator authorization, remove only this application's inactive timesheet_v1 logical slot, timesheet_projection collection, corresponding checkpoint and cdc_feedback_guard row for that slot. Never remove the PostgreSQL timesheet table. Restart the worker, wait for its initial snapshot and catch-up barrier, reconcile, then enable optional Mongo reporting.
+5. Never acknowledge WAL manually to make a stalled worker look healthy. A transaction too large for the memory budget or MongoDB transaction lifetime requires operational review and possibly a controlled rebuild from a stable source.

@@ -1,0 +1,13 @@
+groups:
+  - name: timesheet
+    rules:
+      - alert: TimesheetRetainedWalHigh
+        expr: cdc_retained_bytes > 384 * 1024 * 1024
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Timesheet slot is approaching its 512 MiB retention limit"}
+      - alert: TimesheetProjectionUnavailable
+        expr: up{job="cdc"} == 0 or cdc_ready == 0
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Check worker health and replication catch-up"}

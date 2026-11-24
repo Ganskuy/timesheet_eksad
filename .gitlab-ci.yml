@@ -1,0 +1,79 @@
+stages: [validate, unit, integration, build, security, acceptance]
+# Use a dedicated Linux shell runner with Docker, Python 3.10+, Java 21 and Node 24.
+default:
+  tags: [eksad-docker]
+  before_script:
+    - python3 main.py init
+validate:
+  stage: validate
+  script:
+    - python3 main.py doctor
+    - venv/bin/python scripts/testing/java_format.py
+    - venv/bin/pip install -r services/cdc-worker/requirements-dev.txt
+    - venv/bin/ruff check main.py scripts tests services/cdc-worker
+    - cd frontend && npm ci && npm run lint && npm run build && npx --no-install openapi-typescript ../documentations/api/openapi.yaml -o src/contract.ts --check
+backend-unit:
+  stage: unit
+  script: [cd backend && ./mvnw -B test]
+  artifacts:
+    when: always
+    reports: {junit: backend/target/surefire-reports/TEST-*.xml}
+    paths: [backend/target/site/jacoco/]
+frontend-unit:
+  stage: unit
+  script: [cd frontend && npm ci && npm test -- --reporter=junit --outputFile=unit.xml]
+  artifacts:
+    when: always
+    reports: {junit: frontend/unit.xml}
+projection-unit:
+  stage: unit
+  script:
+    - venv/bin/pip install -r services/cdc-worker/requirements-dev.txt
+    - venv/bin/python -m pytest services/cdc-worker --junitxml=projection.xml
+  artifacts:
+    when: always
+    reports: {junit: projection.xml}
+database:
+  stage: integration
+  script: [cd backend && ./mvnw -B -Dtest=PostgresIT test]
+  artifacts:
+    when: always
+    reports: {junit: backend/target/surefire-reports/TEST-*.xml}
+images:
+  stage: build
+  script: [docker compose --profile cdc build]
+scan:
+  stage: security
+  script:
+    - docker compose --profile cdc build
+    - mkdir -p scan-results
+    - |
+      status=0
+      trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --skip-dirs venv --skip-dirs .runtime --skip-dirs frontend/node_modules --skip-dirs backend/target --format json -o scan-results/source.json . || status=1
+      for image in eksad-backend:local eksad-frontend:local eksad-postgresql:local eksad-cdc:local mongo:8.0.38 prom/prometheus:v3.16.0 grafana/grafana:13.2.6-slim; do
+        name=$(basename "${image%:*}")
+        trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --format json -o "scan-results/${name}.json" "$image" || status=1
+      done
+      exit "$status"
+  artifacts:
+    when: always
+    paths: [scan-results/]
+assessment:
+  stage: acceptance
+  needs: [database, images, backend-unit, frontend-unit, projection-unit]
+  resource_group: timesheet-assessment
+  script:
+    - python3 main.py test --all
+    - venv/bin/python scripts/testing/clean_setup.py
+  artifacts:
+    when: always
+    paths: [documentations/artifacts/, .runtime/playwright-report/]
+benchmark:
+  stage: acceptance
+  needs: [assessment]
+  resource_group: timesheet-assessment
+  script:
+    - BENCHMARK_ROWS=10000 BENCHMARK_CDC=1 python3 main.py benchmark
+  artifacts:
+    when: always
+    paths: [documentations/artifacts/benchmark-results/]

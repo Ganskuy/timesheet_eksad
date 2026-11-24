@@ -1,0 +1,40 @@
+eksad-test-53ed78beed11-backend-1 262.04% 351MiB / 640MiB
+eksad-test-53ed78beed11-postgresql-1 19.24% 41.55MiB / 3.825GiB
+hikaricp_connections_active{pool="HikariPool-1"} 0.0
+hikaricp_connections_max{pool="HikariPool-1"} 8.0
+hikaricp_connections_pending{pool="HikariPool-1"} 0.0
+eksad-test-53ed78beed11-backend-1 60.97% 358.8MiB / 640MiB
+eksad-test-53ed78beed11-postgresql-1 11.11% 43.75MiB / 3.825GiB
+hikaricp_connections_active{pool="HikariPool-1"} 0.0
+hikaricp_connections_max{pool="HikariPool-1"} 8.0
+hikaricp_connections_pending{pool="HikariPool-1"} 0.0
+eksad-test-53ed78beed11-backend-1 50.55% 367MiB / 640MiB
+eksad-test-53ed78beed11-postgresql-1 7.47% 44.25MiB / 3.825GiB
+hikaricp_connections_active{pool="HikariPool-1"} 0.0
+hikaricp_connections_max{pool="HikariPool-1"} 8.0
+hikaricp_connections_pending{pool="HikariPool-1"} 0.0
+eksad-test-53ed78beed11-backend-1 27.76% 369.3MiB / 640MiB
+eksad-test-53ed78beed11-postgresql-1 5.73% 46MiB / 3.825GiB
+hikaricp_connections_active{pool="HikariPool-1"} 0.0
+hikaricp_connections_max{pool="HikariPool-1"} 8.0
+hikaricp_connections_pending{pool="HikariPool-1"} 0.0
+eksad-test-53ed78beed11-backend-1 59.48% 371.7MiB / 640MiB
+eksad-test-53ed78beed11-postgresql-1 24.13% 46.23MiB / 3.825GiB
+hikaricp_connections_active{pool="HikariPool-1"} 0.0
+hikaricp_connections_max{pool="HikariPool-1"} 8.0
+hikaricp_connections_pending{pool="HikariPool-1"} 0.0
+eksad-test-53ed78beed11-backend-1 51.51% 374.3MiB / 640MiB
+eksad-test-53ed78beed11-postgresql-1 10.58% 45.98MiB / 3.825GiB
+hikaricp_connections_active{pool="HikariPool-1"} 1.0
+hikaricp_connections_max{pool="HikariPool-1"} 8.0
+hikaricp_connections_pending{pool="HikariPool-1"} 0.0
+eksad-test-53ed78beed11-backend-1 26.94% 375.9MiB / 640MiB
+eksad-test-53ed78beed11-postgresql-1 5.28% 46.89MiB / 3.825GiB
+hikaricp_connections_active{pool="HikariPool-1"} 0.0
+hikaricp_connections_max{pool="HikariPool-1"} 8.0
+hikaricp_connections_pending{pool="HikariPool-1"} 0.0
+eksad-test-53ed78beed11-backend-1 0.59% 374.6MiB / 640MiB
+eksad-test-53ed78beed11-postgresql-1 0.21% 46.57MiB / 3.825GiB
+hikaricp_connections_active{pool="HikariPool-1"} 0.0
+hikaricp_connections_max{pool="HikariPool-1"} 8.0
+hikaricp_connections_pending{pool="HikariPool-1"} 0.0

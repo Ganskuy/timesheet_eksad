@@ -1,0 +1,3 @@
+# Capacity and trade-offs
+
+One synchronous JVM and a small Hikari pool suit a local assessment. JDBC sessions permit a future second API process but every protected request consults PostgreSQL for immediate revocation. Aggregation transfers group rows instead of raw timesheets; an unfiltered all-user report still scales with the number of groups. Both readers reject a result above 10,000 groups and request a narrower filter. The Mongo reader batches display-name lookup into two SQL queries. Offset pagination costs grow with deep offsets. WAL decoding is ordered and has one writer. A MongoDB transaction must accommodate an entire source transaction. Size memory and WAL retention against an observed workload before extending this design beyond the lab.

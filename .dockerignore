@@ -1,0 +1,12 @@
+*
+!frontend/
+!frontend/**
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+!infrastructure/
+infrastructure/*
+!infrastructure/nginx/
+!infrastructure/nginx/**
+frontend/playwright-report/
+frontend/unit.xml

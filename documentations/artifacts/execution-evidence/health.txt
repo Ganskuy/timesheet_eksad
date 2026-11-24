@@ -1,0 +1,14 @@
+backend Up 45 seconds (healthy)
+cdc-worker Up 34 seconds (healthy)
+grafana Up 5 hours
+mongodb Up 5 hours (healthy)
+nginx Up 34 seconds (healthy)
+postgresql Up 49 seconds (healthy)
+prometheus Up 14 minutes
+Readiness UP
+Grafana Timesheet operations, 12 provisioned panels
+Prometheus target backend up
+Prometheus target cdc up
+Alert TimesheetRetainedWalHigh inactive
+Alert TimesheetProjectionUnavailable inactive
+{"missing": 0, "extra": 0, "incorrect": 0, "sourceCount": 0, "projectionCount": 0, "sourceMinutes": 0, "projectionMinutes": 0, "stable": true}

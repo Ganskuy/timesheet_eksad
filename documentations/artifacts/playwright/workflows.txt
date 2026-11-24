@@ -1,0 +1,4 @@
+Test Files  2 passed (2)
+✓  1 frontend/tests/e2e/assessment.spec.ts:5:1 › Administrator creates an account; owner records, edits and deletes time (4.6s)
+✓  2 frontend/tests/e2e/assessment.spec.ts:81:1 › Account administration enforces duplicate email, role changes and session revocation (4.7s)
+2 passed (12.2s)

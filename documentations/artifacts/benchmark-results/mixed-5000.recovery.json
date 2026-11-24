@@ -1,0 +1,15 @@
+{
+  "backlogRows": 1000,
+  "secondsToVerifiedParity": 3.0506045000001905,
+  "rowsPerSecondIncludingRestart": 327.80388280419095,
+  "reconciliation": {
+    "missing": 0,
+    "extra": 0,
+    "incorrect": 0,
+    "sourceCount": 6000,
+    "projectionCount": 6000,
+    "sourceMinutes": 658700,
+    "projectionMinutes": 658700,
+    "stable": true
+  }
+}

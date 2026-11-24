@@ -1,0 +1,3 @@
+# Restore rehearsal
+
+Run python3 main.py backup with PostgreSQL running. Record the output path, size and creation time. Use python3 main.py restore --file followed by that path. Read the prompt and enter RESTORE to load a single-transaction copy into a separately named recovery database. Keep the live application connected to the original database while verifying row counts, ownership, schema history and report totals in the recovery copy. Restored sessions and credential hashes are sensitive. For an authorized cutover invalidate prior sessions and reinitialize the CDC projection against the recovered source. Keep the original database available for rollback until acceptance.

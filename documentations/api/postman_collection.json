@@ -1,0 +1,228 @@
+{
+  "info": {
+    "name": "EKSAD Timesheet assessment",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Initialize CSRF (repeat after login)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"csrfToken\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Current account",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/me",
+        "header": []
+      }
+    },
+    {
+      "name": "Active projects",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/projects",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"projectId\", pm.response.json()[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List accounts (admin)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users?page=0&size=25",
+        "header": []
+      }
+    },
+    {
+      "name": "Create account (admin)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo analyst\",\n  \"role\": \"USER\",\n  \"email\": \"{{newEmail}}\",\n  \"password\": \"{{newPassword}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Update account (admin)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/{{userId}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated analyst\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create activity",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/timesheets",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"project_id\": {{projectId}},\n  \"work_date\": \"2026-02-28\",\n  \"activity\": \"Review\",\n  \"duration_minutes\": 90\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"entryId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read activities",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/timesheets?page=0&size=25",
+        "header": []
+      }
+    },
+    {
+      "name": "Read entry",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/timesheets/{{entryId}}",
+        "header": []
+      }
+    },
+    {
+      "name": "Update own entry",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/timesheets/{{entryId}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"project_id\": {{projectId}},\n  \"work_date\": \"2026-02-28\",\n  \"activity\": \"Review\",\n  \"duration_minutes\": 60\n}"
+        }
+      }
+    },
+    {
+      "name": "Filtered report",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/timesheets?date_from=2026-02-28&date_to=2026-02-28",
+        "header": []
+      }
+    },
+    {
+      "name": "Delete own entry",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/timesheets/{{entryId}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sign out",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/logout",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ]
+      }
+    }
+  ]
+}

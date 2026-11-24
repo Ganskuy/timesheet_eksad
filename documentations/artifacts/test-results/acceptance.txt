@@ -1,0 +1,12 @@
+OpenAPI contract PASS (12 paths)
+test_AT01_sessions (__main__.Acceptance.test_AT01_sessions) ... ok
+test_AT02_users (__main__.Acceptance.test_AT02_users) ... ok
+test_AT03_crud (__main__.Acceptance.test_AT03_crud) ... ok
+test_AT04_ownership (__main__.Acceptance.test_AT04_ownership) ... ok
+test_AT05_report (__main__.Acceptance.test_AT05_report) ... ok
+PASS: PostgreSQL and backend restart preserve authenticated session and committed activity
+AT-06 PASS: concurrent snapshot, committed writes and rollback
+AT-07 PASS: worker and MongoDB outages recovered
+AT-08 PASS: post-commit process exit and stale replay
+AT-09 PASS: scoped API parity, unavailable-source response and reconciliation
+AT-10 PASS: fresh checkout, preserved init credentials, migration, seed, all-service readiness, reconciliation, backup, recovery copy and safe shutdown

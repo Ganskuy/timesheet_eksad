@@ -1,0 +1,13 @@
+> eksad-timesheet@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /app
+
+ ✓ tests/unit/session.test.tsx (3 tests) 11ms
+ ✓ tests/unit/forms.test.tsx (3 tests) 132ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  09:41:40
+   Duration  1.53s (environment 74%, import 10%, transform 9%, tests 6%, worker 1%)

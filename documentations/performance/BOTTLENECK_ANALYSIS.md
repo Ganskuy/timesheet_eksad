@@ -1,0 +1,3 @@
+# Performance analysis
+
+The SQL plans under artifacts/database-query-plans show the date-range aggregate and owner/date pagination on an isolated 50,000-row fixture. The report query scales with qualifying rows and distinct groups. The browser retrieves one entry page independently of report aggregation. Bcrypt login work is deliberately more expensive than a report read. Compare the report-specific k6 percentile with the mixed HTTP percentile, which includes login and transactional writes. Snapshot copying uses batches while stream processing commits whole source transactions. Source transaction size therefore affects worker memory, MongoDB transaction duration and catch-up.

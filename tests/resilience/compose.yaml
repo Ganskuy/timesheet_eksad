@@ -1,0 +1,4 @@
+services:
+  cdc-worker:
+    volumes: ['./tests/resilience/inject.py:/app/inject.py:ro','./tests/resilience/checkpoint_abort.py:/app/checkpoint_abort.py:ro']
+    command: [python,inject.py]
