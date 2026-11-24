@@ -10,3 +10,5 @@ AT-07 PASS: worker and MongoDB outages recovered
 AT-08 PASS: post-commit process exit and stale replay
 AT-09 PASS: scoped API parity, unavailable-source response and reconciliation
 AT-10 PASS: fresh checkout, preserved init credentials, migration, seed, all-service readiness, reconciliation, backup, recovery copy and safe shutdown
+
+Local Git clone 6809d04 — AT-10 PASS: fresh checkout, preserved init credentials, migration, seed, all-service readiness, reconciliation, backup, recovery copy and safe shutdown
