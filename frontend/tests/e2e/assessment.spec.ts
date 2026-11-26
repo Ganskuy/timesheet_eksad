@@ -63,6 +63,8 @@ test("Administrator creates an account; owner records, edits and deletes time", 
   await expect(
     page.getByRole("cell", { name: "60", exact: true }),
   ).toBeVisible();
+  await expect(page.getByRole("cell", { name: "1h 00m", exact: true })).toBeVisible();
+  await expect(page.getByText("60 min (1h 00m)", { exact: true })).toBeVisible();
   const artifacts=process.env.SCREENSHOT_DIR;
   if(artifacts){
     await mkdir(artifacts,{recursive:true});

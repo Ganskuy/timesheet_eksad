@@ -1,9 +1,10 @@
-import {Button} from "./components/ui/button";
+import { Button } from "./components/ui/button";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
   request,
+  ApiError,
   clearPrivateData,
   cache,
   type Entry,
@@ -134,6 +135,21 @@ export function EntryForm({
       notes: entry?.notes || "",
     },
   });
+  function fieldProps(name: keyof Draft) {
+    return {
+      "aria-invalid": Boolean(errors[name]),
+      "aria-describedby": errors[name] ? `entry-${name}-error` : undefined,
+    };
+  }
+  function fieldMessage(name: keyof Draft) {
+    return (
+      errors[name] && (
+        <span id={`entry-${name}-error`} role="alert">
+          {errors[name]?.message}
+        </span>
+      )
+    );
+  }
   return (
     <form
       onSubmit={handleSubmit(async (values) => {
@@ -152,27 +168,59 @@ export function EntryForm({
           await cache.invalidateQueries();
           done();
         } catch (e) {
-          setError("root", { message: (e as Error).message });
+          const fields =
+            e instanceof ApiError
+              ? Object.entries(e.fields).filter(([field]) =>
+                  Object.hasOwn(schema.shape, field),
+                )
+              : [];
+          for (const [field, message] of fields)
+            setError(field as keyof Draft, { type: "server", message });
+          if (!fields.length)
+            setError("root", { message: (e as Error).message });
         }
       })}
     >
       <label>
         Work date
-        <input type="date" required {...register("work_date")} />
+        <input
+          type="date"
+          required
+          {...register("work_date")}
+          {...fieldProps("work_date")}
+        />
+        {fieldMessage("work_date")}
       </label>
       <label>
         Project
-        <select required {...register("project_id", { valueAsNumber: true })}>
+        <select
+          required
+          {...register("project_id", { valueAsNumber: true })}
+          {...fieldProps("project_id")}
+        >
+          {entry &&
+            !projects.some((project) => project.id === entry.projectId) && (
+              <option value={entry.projectId}>
+                Current project ({entry.projectId})
+              </option>
+            )}
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>
           ))}
         </select>
+        {fieldMessage("project_id")}
       </label>
       <label>
         Activity
-        <input required maxLength={240} {...register("activity")} />
+        <input
+          required
+          maxLength={240}
+          {...register("activity")}
+          {...fieldProps("activity")}
+        />
+        {fieldMessage("activity")}
       </label>
       <label>
         Duration (minutes)
@@ -183,17 +231,20 @@ export function EntryForm({
           max="2147483647"
           step="1"
           {...register("duration_minutes", { valueAsNumber: true })}
+          {...fieldProps("duration_minutes")}
         />
+        {fieldMessage("duration_minutes")}
       </label>
       <label>
         Notes
-        <textarea maxLength={2000} {...register("notes")} />
+        <textarea
+          maxLength={2000}
+          {...register("notes")}
+          {...fieldProps("notes")}
+        />
+        {fieldMessage("notes")}
       </label>
-      {Object.entries(errors).map(([k, e]) => (
-        <p key={k} role="alert">
-          {k} · {e.message}
-        </p>
-      ))}
+      {errors.root && <p role="alert">{errors.root.message}</p>}
       <Button className="primary" disabled={isSubmitting}>
         Save entry
       </Button>

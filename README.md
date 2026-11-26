@@ -24,6 +24,10 @@ python3 main.py down
 
 The normal profile includes PostgreSQL, the Java API, Nginx serving React, MongoDB, replica-set initialization and the WAL consumer. The observability profile adds [Grafana](http://localhost:3196) and [Prometheus](http://localhost:9196). [Swagger UI](http://localhost:8186/swagger-ui/index.html) shares the application origin. Down preserves volumes. Test infrastructure uses separately generated credentials and temporary volumes.
 
+PostgreSQL 16.16 is the source of truth and default report reader. The optional projection uses MongoDB 8.0.38 and wal2json 2.7. The setup guide describes how to select and compare the report readers. [Setup and CDC configuration](documentations/SETUP_GUIDE.md)
+
+Browser authentication uses an HTTP-only cookie backed by JDBC sessions in PostgreSQL. Sessions expire after 30 minutes of inactivity. Logout invalidates the current session. Deactivation revokes existing sessions and reactivation requires a new sign-in. [Session protocol](documentations/api/AUTHENTICATION.md)
+
 | Directory | Contents |
 |---|---|
 | backend | Java 21 target, Spring Boot 4.2.0, JDBC sessions, JPA projects, transactional JDBC repositories, Flyway migrations, OpenAPI |

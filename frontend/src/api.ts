@@ -20,6 +20,11 @@ export function clearPrivateData() {
   cache.removeQueries({ predicate: (q) => q.queryKey[0] !== "/me" });
   cache.getMutationCache().clear();
 }
+export class ApiError extends Error {
+  constructor(message: string, readonly fields: Record<string, string>) {
+    super(message);
+  }
+}
 export async function request<T>(
   path: string,
   method = "GET",
@@ -50,17 +55,22 @@ export async function request<T>(
     }
     if(r.status===403 && path!=="/me") void cache.invalidateQueries({queryKey:["/me"]});
     let msg = "Request failed (" + r.status + ")";
+    const fields: Record<string, string> = Object.create(null);
     try {
       const e = await r.json();
       msg = e.detail || msg;
-      if (e.fields)
+      if (e.fields && typeof e.fields === "object") {
+        for (const [field, value] of Object.entries(e.fields)) {
+          if (typeof value === "string") fields[field] = value;
+        }
         msg +=
           " · " +
-          Object.entries(e.fields)
+          Object.entries(fields)
             .map(([k, v]) => k + " " + v)
             .join(", ");
+      }
     } catch {}
-    throw Error(msg);
+    throw new ApiError(msg, fields);
   }
   if(r.status===204)return undefined as T;
   const result=await r.json();

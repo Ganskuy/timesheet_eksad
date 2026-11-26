@@ -6,6 +6,7 @@ import com.eksad.timesheet.audit.Audit;
 import com.eksad.timesheet.projects.Projects;
 import com.eksad.timesheet.users.Accounts.User;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -40,8 +41,11 @@ public class TimeService {
   public Entries.Entry save(User actor, Long id, Entries.Input body) {
     var old = id == null ? null : read(actor, id, true);
     if ((old == null || body.project_id() != old.projectId())
-        && !projects.existsByIdAndActiveTrue(body.project_id()))
-      throw new ResponseStatusException(BAD_REQUEST, "Select an active project");
+        && !projects.existsByIdAndActiveTrue(body.project_id())) {
+      var error = new ResponseStatusException(BAD_REQUEST, "Select an active project");
+      error.getBody().setProperty("fields", Map.of("project_id", error.getReason()));
+      throw error;
+    }
     var row = entries.save(id, actor.id(), body);
     audit.record(actor.id(), id == null ? "create" : "update", "timesheet", row.id(), "success");
     return row;

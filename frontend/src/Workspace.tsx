@@ -154,7 +154,7 @@ export function Workspace({ user, view }: { user: User; view: string }) {
         <>
           <div className="stats">
             {[
-              [Clock3, "Recorded time", r.formatted],
+              [Clock3, "Recorded time", `${r.totalMinutes} min (${r.formatted})`],
               [ListChecks, "Activities", r.totalEntries],
               [Layers3, "Projects", totals.size],
             ].map(([I, title, val]) => {
@@ -185,7 +185,7 @@ export function Workspace({ user, view }: { user: User; view: string }) {
                   <table>
                     <thead>
                       <tr>
-                        {["User", "Project", "Activities", "Minutes"].map(
+                        {["User", "Project", "Activities", "Minutes", "Hours and minutes"].map(
                           (x) => (
                             <th key={x}>{x}</th>
                           ),
@@ -199,6 +199,7 @@ export function Workspace({ user, view }: { user: User; view: string }) {
                           <td>{g.projectName}</td>
                           <td>{g.entries}</td>
                           <td>{g.minutes}</td>
+                          <td>{duration(g.minutes)}</td>
                         </tr>
                       ))}
                     </tbody>

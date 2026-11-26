@@ -88,6 +88,9 @@ class Acceptance(unittest.TestCase):
 
     def test_AT02_users(self):
         self.client.call("GET", "/users", status=403)
+        self.client.call("POST", "/users", self.body, 403)
+        self.client.call("PATCH", f"/users/{self.uid}", {"name": "Denied"}, 403)
+        entry = self.client.call("POST", "/timesheets", self.entry, 201)
         self.admin.call(
             "POST", "/users", self.body | {"email": self.email.upper()}, 409
         )
@@ -99,6 +102,9 @@ class Acceptance(unittest.TestCase):
         self.admin.call("PATCH", f"/users/{self.uid}", dict(role="USER"))
         self.client.call("GET", "/users", status=403)
         self.admin.call("PATCH", f"/users/{self.uid}", dict(active=False))
+        self.client.call("GET", "/me", status=401)
+        stored = self.admin.call("GET", f"/timesheets/{entry['id']}")
+        self.assertEqual(stored["userId"], self.uid)
 
     def test_duplicate_race(self):
         from concurrent.futures import ThreadPoolExecutor
@@ -162,7 +168,13 @@ class Acceptance(unittest.TestCase):
         row = c.call("POST", "/timesheets", self.entry, 201)
         path = f"/timesheets/{row['id']}"
         self.assertEqual(c.call("GET", path)["durationMinutes"], 90)
-        c.call("PUT", path, self.entry)
+        self.assertEqual(c.call("PUT", path, self.entry)["durationMinutes"], 90)
+        invalid_project = c.call(
+            "POST", "/timesheets", self.entry | dict(project_id=999999), 400
+        )
+        self.assertEqual(
+            invalid_project["fields"]["project_id"], "Select an active project"
+        )
         for v in (0, -1, 1.9, "", None, "90", 2147483648):
             for method, url in [("PUT", path), ("POST", "/timesheets")]:
                 c.call(method, url, self.entry | dict(duration_minutes=v), 400)
@@ -172,21 +184,28 @@ class Acceptance(unittest.TestCase):
         c.call("GET", path, status=404)
 
     def test_AT04_ownership(self):
+        seed_user = Client()
+        seed_user.login(os.environ["USER_EMAIL"], os.environ["USER_PASSWORD"])
         r = self.admin.call("POST", "/timesheets", self.entry, 201)
         path = f"/timesheets/{r['id']}"
         try:
-            self.client.call("GET", path, status=403)
-            self.client.call("DELETE", path, status=403)
-            self.client.call("PUT", path, self.entry, 403)
-            self.client.call(
+            seed_user.call("GET", path, status=403)
+            seed_user.call("DELETE", path, status=403)
+            seed_user.call("PUT", path, self.entry, 403)
+            seed_user.call(
                 "GET", "/reports/timesheets?user_id=" + str(r["userId"]), status=403
             )
-            self.assertFalse(self.client.call("GET", "/timesheets"))
-            own = self.client.call("POST", "/timesheets", self.entry, 201)
+            self.assertNotIn(
+                r["id"], [e["id"] for e in seed_user.call("GET", "/timesheets")]
+            )
+            own = seed_user.call("POST", "/timesheets", self.entry, 201)
             other = f"/timesheets/{own['id']}"
-            self.admin.call("GET", other)
-            self.admin.call("DELETE", other, status=403)
-            self.admin.call("PUT", other, self.entry, 403)
+            try:
+                self.assertEqual(self.admin.call("GET", other)["userId"], own["userId"])
+                self.admin.call("DELETE", other, status=403)
+                self.admin.call("PUT", other, self.entry, 403)
+            finally:
+                seed_user.call("DELETE", other, status=204)
         finally:
             self.admin.call("DELETE", path, status=204)
 
@@ -199,11 +218,27 @@ class Acceptance(unittest.TestCase):
             ]
             for v in [90, 30]
         ]
+        other_project = next(
+            p["id"] for p in c.call("GET", "/projects") if p["id"] != self.project
+        )
+        c.call(
+            "POST",
+            "/timesheets",
+            self.entry | dict(project_id=other_project, duration_minutes=17),
+            201,
+        )
 
-        def verify(total):
+        def verify(total, entries):
             report = c.call("GET", url)
             self.assertEqual(report["totalMinutes"], total)
-            self.assertEqual(report["groups"][0]["userId"], self.uid)
+            self.assertEqual(report["formatted"], f"{total // 60}h {total % 60:02}m")
+            self.assertEqual(report["totalEntries"], entries)
+            self.assertEqual(len(report["groups"]), 1)
+            group = report["groups"][0]
+            self.assertEqual(
+                (group["userId"], group["projectId"]), (self.uid, self.project)
+            )
+            self.assertEqual((group["entries"], group["minutes"]), (entries, total))
             self.assertEqual(
                 self.admin.call("GET", url + "&user_id=" + str(self.uid))[
                     "totalMinutes"
@@ -231,13 +266,14 @@ class Acceptance(unittest.TestCase):
                 )
                 self.assertEqual(int(got), total)
 
-        verify(120)
+        verify(120, 2)
         c.call("PUT", f"/timesheets/{first}", self.entry | dict(duration_minutes=60))
-        verify(90)
+        verify(90, 2)
         c.call("DELETE", f"/timesheets/{second}", status=204)
-        verify(60)
+        verify(60, 1)
         empty = c.call("GET", "/reports/timesheets?date_from=2026-03-01")
         self.assertEqual((empty["totalMinutes"], empty["groups"]), (0, []))
+        self.assertEqual((empty["totalEntries"], empty["formatted"]), (0, "0h 00m"))
         c.call(
             "GET",
             "/reports/timesheets?date_from=2026-03-01&date_to=2026-02-28",

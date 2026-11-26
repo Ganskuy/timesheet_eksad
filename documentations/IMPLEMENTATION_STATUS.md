@@ -27,3 +27,31 @@ A fresh local Git clone of implementation commit `6809d04` also passed the insta
 Login requests missing the CSRF header returned 403 for both seed accounts. Both accounts authenticated successfully with a token and its matching cookie. Swagger UI now fetches the token before same-origin API writes. Direct API requests with missing or invalid tokens receive an actionable 403. The OpenAPI drift check, nine HTTP security tests, and four browser scenarios passed locally, including Swagger sign-in and session verification for both roles.
 
 The local launcher now accepts `.env` passwords of at least 10 characters. Disposable validation checks confirmed rejection at 9 characters and acceptance at 10 and 11. `python3 main.py doctor --observability` passed with the current local configuration. That check validates configuration and ports. Database authentication is verified separately at startup.
+## Official PRD re-audit — 26 November 2026
+
+Reviewed all five pages of the final PRD v1.0 dated 23 November 2026 against the `timesheet_` checkout. The timesheet form now associates server validation errors with the relevant controls and preserves the current project choice when editing a historical entry. Reports show both raw minutes and hours/minutes for the overall total and for each user/project group. The README describes session behavior and database versions.
+
+| Verification | Observed result |
+|---|---|
+| Final unit rerun | 9 Java unit and architecture tests, 8 frontend unit tests, and 4 Python unit tests passed |
+| PostgreSQL and HTTP | 1 Testcontainers integration test and 9 final HTTP tests passed. The live OpenAPI contract matched 12 paths. |
+| PRD fixture | 90-minute create and update succeeded. PostgreSQL and API matched 120 → 90 → 60 minutes. Seed-role ownership, project exclusion, account deactivation and historical ownership passed. |
+| Browser | 4 scenarios passed. The report displayed 60 minutes and 1h 00m for the same row and summary. |
+| CDC | AT-06 through AT-09 passed. The disposable source and projection contained 7 entries and 347 minutes, with zero missing, extra or incorrect records. |
+| Fresh setup | AT-10 passed for generated credentials, migrations, seed, startup, reconciliation, backup and restore to a separate database. |
+
+Executed `python3 main.py test --all`, then reran `test --unit` after the final form test and `test --security` after strengthening AT-02. Ran `venv/bin/python scripts/testing/clean_setup.py` independently. The active application was outside this audit's deployment scope. PRD section 9 still calls for the lab lead to confirm the optional CDC configuration and report-reader switching procedure.
+
+[Acceptance matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md) · [Browser report evidence](artifacts/screenshots/authorized-report.png)
+
+## Shared PostgreSQL restored to V4 — 26 November 2026
+
+Both checkouts resolved to the same Compose project, PostgreSQL volume and `timesheet` database. The live database had V5 from the sibling checkout. A disposable rehearsal restored the current V5 dump, rolled it back and matched the normalized public schema dump against the pre-V5 backup. A fresh live backup was saved privately at `backups/timesheet-1795700029262682000.dump` while writers were stopped.
+
+The live transaction archived the V5 tables and removed V5 from the public migration history. The private `account_lifecycle_v5_archive` schema preserves the V5 user fields and the V5 migration record. It retained one username and one OTP challenge, with schema access denied to the application role. The normalized public schema matched the pre-V5 backup. Flyway history contains V1–V4. User, project and timesheet data matched before and after. Startup returned UP, and PostgreSQL and MongoDB reconciled at two entries and 360 minutes with no mismatches.
+
+Use the `timesheet_` checkout for this shared database. Starting the sibling checkout against it can reapply V5.
+
+## Credential checks before publication — 26 November 2026
+
+The current local settings authenticated all four PostgreSQL roles over SCRAM, all three MongoDB accounts, and both Timesheet roles through login, current-account lookup and logout. A deliberately incorrect PostgreSQL credential failed authentication. The configured Grafana administrator authenticated in a disposable instance. The live stack reported UP, Flyway history remained at V4, and reconciliation matched two timesheets and 360 minutes. The final unit rerun passed. The staging check covers source and the placeholder-only environment template. Local credentials and backups are ignored.
