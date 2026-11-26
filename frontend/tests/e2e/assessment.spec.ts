@@ -74,6 +74,12 @@ test("Administrator creates an account; owner records, edits and deletes time", 
   await expect(
     page.getByText("No recorded time for this period."),
   ).toBeVisible();
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("");
+  await page.getByRole("link", { name: "Reports", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Reports", exact: true })).toBeVisible();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("2026-03-01");
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("link", { name: "Reports" })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();

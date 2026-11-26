@@ -15,7 +15,7 @@ export function Trend({ filters }: { filters: string }) {
     <section>
       <header>
         <h2>Activity trend</h2>
-        <small>Latest 30 recorded days · PostgreSQL</small>
+        <small>Latest 30 recorded days</small>
       </header>
       {q.error ? (
         <p role="alert">{q.error.message}</p>

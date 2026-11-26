@@ -63,3 +63,11 @@ Admin Overview, Timesheets and My Reports use the signed-in admin's user ID. Use
 Flyway V6 grants the runtime role column-level project insert permission. Project insertion and its audit event commit in one transaction. The project code is normalized to uppercase, and concurrent requests with the same code produce one creation and one conflict. V5 is reserved for the separate account-lifecycle migration.
 
 The final `python3 main.py test --all` run passed 12 Java unit and architecture tests, 9 frontend unit tests, 4 Python unit tests, one real PostgreSQL integration test, 10 HTTP cases and five Playwright scenarios. The OpenAPI contract matched 14 paths. Service restart, CDC AT-06 through AT-09 and clean setup with backup and restore passed. Disposable reconciliation matched 10 records and 513 minutes with zero missing, extra or incorrect records. ESLint, Ruff and Java format checks passed.
+
+## Report controls and workspace filters
+
+The admin sidebar places Add Project between Record activity and Overview. The project dropdown aligns with the date controls, and Back to Users Reports has a visible border. Reports and the activity trend omit database labels. Date ranges and project choices are retained per signed-in account, menu and inspected employee during in-app navigation. Refreshing the page or signing out clears them.
+
+The final `python3 main.py test --all` run passed 12 Java unit and architecture tests, 10 frontend unit tests, four Python unit tests, one PostgreSQL integration test, 10 HTTP cases and five Playwright scenarios. Browser coverage includes filter persistence for both roles and isolation between an administrator's own views and employee inspection. The 14-path OpenAPI contract check, backend and PostgreSQL restart test, and CDC AT-06 through AT-09 passed. Disposable reconciliation matched 10 records and 513 minutes with zero mismatches.
+
+The local deployment rebuilt and replaced the Nginx frontend container. The API, PostgreSQL, MongoDB and CDC containers kept their existing IDs, and all services reported healthy. The new frontend bundle was served at `http://localhost:8186`, Flyway history remained at V1–V4 and V6, and live reconciliation matched two timesheets and 360 minutes with zero mismatches.

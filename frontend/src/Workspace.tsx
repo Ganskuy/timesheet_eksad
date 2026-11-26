@@ -1,6 +1,12 @@
 import { Notice, LoadingRows } from "./components/shared/Feedback";
 import { useState, type ReactNode, useRef, useEffect } from "react";
-import { Clock3, ListChecks, Layers3, ArrowDownToLine } from "lucide-react";
+import {
+  Clock3,
+  ListChecks,
+  Layers3,
+  ArrowDownToLine,
+  ChevronDown,
+} from "lucide-react";
 import {
   useData,
   request,
@@ -13,6 +19,7 @@ import {
 } from "./api";
 import { Trend } from "./Trend";
 import { ActionForm, EntryForm } from "./Forms";
+import { useWorkspaceFilters } from "./WorkspaceFilters";
 export function Dialog({
   title,
   close,
@@ -69,8 +76,8 @@ export function Workspace({
   ownerId?: number;
   title?: string;
 }) {
-  const [filters, setFilters] = useState<Record<string, string>>({}),
-    [page, setPage] = useState(0),
+  const { filters, setFilter } = useWorkspaceFilters(`${view}:${ownerId}`);
+  const [page, setPage] = useState(0),
     [editing, setEditing] = useState<Entry>(),
     [detail, setDetail] = useState<Entry>(),
     [del, setDel] = useState<Entry>(),
@@ -88,8 +95,8 @@ export function Workspace({
       "/timesheets?" + filtersQS + "&size=10&page=" + page,
       view !== "Reports",
     );
-  const filter = (k: string, v: string) => {
-    setFilters({ ...filters, [k]: v });
+  const filter = (k: Parameters<typeof setFilter>[0], v: string) => {
+    setFilter(k, v);
     setPage(0);
   };
   const r = report.data,
@@ -123,19 +130,22 @@ export function Workspace({
             onChange={(e) => filter("date_to", e.target.value)}
           />
         </label>
-        <label>
+        <label className="project-filter">
           Project
-          <select
-            value={filters.project_id || ""}
-            onChange={(e) => filter("project_id", e.target.value)}
-          >
-            <option value="">All projects</option>
-            {ps.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          <span className="project-select">
+            <select
+              value={filters.project_id || ""}
+              onChange={(e) => filter("project_id", e.target.value)}
+            >
+              <option value="">All projects</option>
+              {ps.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={16} aria-hidden="true" />
+          </span>
         </label>
       </div>
       {[projects, report, entries].map(
@@ -176,7 +186,6 @@ export function Workspace({
                   ? "Report by user and project"
                   : "Project distribution"}
               </h2>
-              <span>{r.source}</span>
             </header>
             {!r.groups.length ? (
               <p>No recorded time for this period.</p>

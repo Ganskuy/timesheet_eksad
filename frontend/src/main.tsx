@@ -22,6 +22,7 @@ import {
 import { clearPrivateData, cache, request, useData, type User } from "./api";
 import { Login } from "./Forms";
 import { Workspace } from "./Workspace";
+import { WorkspaceFilters } from "./WorkspaceFilters";
 import { Users } from "./Users";
 import { AddProject, RecordActivity } from "./ProjectActions";
 import { UserReportOverview, UserReports } from "./UserReports";
@@ -60,17 +61,17 @@ function App() {
           >
             <Plus size={18} /> Record activity
           </button>
+          {admin && (
+            <button className="nav-action" onClick={() => setModal("project")}>
+              <FolderPlus size={18} /> Add Project
+            </button>
+          )}
           <NavLink end to="/">
             <LayoutDashboard size={18} /> Overview
           </NavLink>
           <NavLink end to="/timesheets">
             <Clock3 size={18} /> Timesheets
           </NavLink>
-          {admin && (
-            <button className="nav-action" onClick={() => setModal("project")}>
-              <FolderPlus size={18} /> Add Project
-            </button>
-          )}
           {[
             [ChartColumn, admin ? "My Reports" : "Reports", "/reports"],
             ...(admin
@@ -115,37 +116,39 @@ function App() {
       </aside>
       <main>
         {notice && <Notice message={notice} clear={() => setNotice("")} />}
-        <Routes>
-          {(
-            [
-              ["/", "Overview"],
-              ["/timesheets", "Timesheets"],
-              ["/reports", "Reports"],
-            ] as const
-          ).map(([path, view]) => (
-            <Route
-              key={path}
-              path={path}
-              element={
-                <Workspace
-                  key={u.id + u.role + view}
-                  user={u}
-                  view={view}
-                  title={admin && view === "Reports" ? "My Reports" : view}
-                />
-              }
-            />
-          ))}
-          {admin && <Route path="/users" element={<Users />} />}
-          {admin && <Route path="/users-reports" element={<UserReports />} />}
-          {admin && (
-            <Route
-              path="/users-reports/:id"
-              element={<UserReportOverview actor={u} />}
-            />
-          )}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <WorkspaceFilters key={`${u.id}:${u.role}`}>
+          <Routes>
+            {(
+              [
+                ["/", "Overview"],
+                ["/timesheets", "Timesheets"],
+                ["/reports", "Reports"],
+              ] as const
+            ).map(([path, view]) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <Workspace
+                    key={u.id + u.role + view}
+                    user={u}
+                    view={view}
+                    title={admin && view === "Reports" ? "My Reports" : view}
+                  />
+                }
+              />
+            ))}
+            {admin && <Route path="/users" element={<Users />} />}
+            {admin && <Route path="/users-reports" element={<UserReports />} />}
+            {admin && (
+              <Route
+                path="/users-reports/:id"
+                element={<UserReportOverview actor={u} />}
+              />
+            )}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </WorkspaceFilters>
       </main>
       {modal === "record" && (
         <RecordActivity

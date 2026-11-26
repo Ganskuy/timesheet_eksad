@@ -30,6 +30,11 @@ test("admin views are personal and user inspection is separate and read-only", a
     .fill(process.env.ADMIN_PASSWORD!);
   await page.getByRole("button", { name: "Sign in" }).click();
   const navigation = page.getByRole("navigation");
+  await expect(navigation.locator(":scope > :nth-child(-n+3)")).toHaveText([
+    "Record activity",
+    "Add Project",
+    "Overview",
+  ]);
   await expect(
     navigation.getByRole("button", { name: "Record activity" }),
   ).toBeVisible();
@@ -105,6 +110,14 @@ test("admin views are personal and user inspection is separate and read-only", a
     );
   }
   await navigation.getByRole("link", { name: "My Reports" }).click();
+  await expect(
+    page.getByRole("heading", { name: "My Reports", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("From", { exact: true }).fill("2020-01-01");
+  await page.getByLabel("Through", { exact: true }).fill("2099-01-01");
+  await page
+    .getByRole("combobox", { name: "Project" })
+    .selectOption(String(projectId));
   const personal = page.getByRole("row").filter({ hasText: projectName });
   await expect(
     personal.getByRole("cell", { name: "31", exact: true }),
@@ -142,4 +155,38 @@ test("admin views are personal and user inspection is separate and read-only", a
   await expect(
     page.getByRole("button", { name: "Delete", exact: true }),
   ).toHaveCount(0);
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("");
+  await page.getByLabel("From", { exact: true }).fill("2021-02-01");
+  const back = page.getByRole("link", { name: "Back to Users Reports" });
+  await expect(back).toHaveCSS("border-top-style", "solid");
+  await back.click();
+  await expect(
+    page.getByRole("heading", { name: "Users Reports", exact: true }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(
+    page.getByRole("heading", { name: `${name} — Overview` }),
+  ).toBeVisible();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue(
+    "2021-02-01",
+  );
+  await navigation.getByRole("link", { name: "Overview", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Overview", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("");
+  await expect(page.getByText("PostgreSQL", { exact: false })).toHaveCount(0);
+  await navigation.getByRole("link", { name: "My Reports" }).click();
+  await expect(
+    page.getByRole("heading", { name: "My Reports", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue(
+    "2020-01-01",
+  );
+  await expect(page.getByLabel("Through", { exact: true })).toHaveValue(
+    "2099-01-01",
+  );
+  await expect(page.getByRole("combobox", { name: "Project" })).toHaveValue(
+    String(projectId),
+  );
 });

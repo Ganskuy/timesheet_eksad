@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Eye } from "lucide-react";
+import { ArrowLeft, Eye } from "lucide-react";
 import { duration, useData, type User } from "./api";
 import { Workspace } from "./Workspace";
 
@@ -27,7 +27,6 @@ export function UserReports() {
       <section>
         <header>
           <h2>Timesheets by user and project</h2>
-          <span>PostgreSQL</span>
         </header>
         {result.error ? (
           <p role="alert">{result.error.message}</p>
@@ -115,7 +114,9 @@ export function UserReportOverview({ actor }: { actor: User }) {
   );
   return (
     <>
-      <Link to="/users-reports">Back to Users Reports</Link>
+      <Link to="/users-reports" className="report-back">
+        <ArrowLeft size={16} aria-hidden="true" /> Back to Users Reports
+      </Link>
       {person.error ? (
         <p role="alert">{person.error.message}</p>
       ) : person.data ? (
