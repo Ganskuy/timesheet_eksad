@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/logout": {
         parameters: {
             query?: never;
@@ -100,6 +116,38 @@ export interface paths {
         patch: operations["patch"];
         trace?: never;
     };
+    "/api/reports/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["users"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["userReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reports/timesheets": {
         parameters: {
             query?: never;
@@ -124,22 +172,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["trend"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/projects": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -239,6 +271,12 @@ export interface components {
             role?: string;
             active?: boolean;
         };
+        Choice: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            code?: string;
+        };
         Login: {
             email: string;
             password: string;
@@ -247,6 +285,34 @@ export interface components {
             name?: string;
             role?: string;
             active?: boolean;
+        };
+        ProjectTotal: {
+            /** Format: int64 */
+            userId?: number;
+            /** Format: int64 */
+            projectId?: number;
+            projectName?: string;
+            /** Format: int64 */
+            entries?: number;
+            /** Format: int64 */
+            minutes?: number;
+        };
+        UserSummary: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            email?: string;
+            projects?: components["schemas"]["ProjectTotal"][];
+        };
+        UsersPage: {
+            users?: components["schemas"]["UserSummary"][];
+            hasNext?: boolean;
+        };
+        Person: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            email?: string;
         };
         Group: {
             /** Format: int64 */
@@ -274,12 +340,6 @@ export interface components {
             day?: string;
             /** Format: int64 */
             minutes?: number;
-        };
-        Choice: {
-            /** Format: int64 */
-            id?: number;
-            name?: string;
-            code?: string;
         };
         Status: {
             ready?: boolean;
@@ -459,6 +519,50 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Choice"][];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Create"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Choice"];
+                };
+            };
+        };
+    };
     logout: {
         parameters: {
             query?: never;
@@ -527,6 +631,51 @@ export interface operations {
             };
         };
     };
+    users: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UsersPage"];
+                };
+            };
+        };
+    };
+    userReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Person"];
+                };
+            };
+        };
+    };
     get: {
         parameters: {
             query?: {
@@ -573,26 +722,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Day"][];
-                };
-            };
-        };
-    };
-    list_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Choice"][];
                 };
             };
         };

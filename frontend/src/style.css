@@ -93,7 +93,8 @@ nav {
   display: grid;
   gap: 0.4rem;
 }
-nav a {
+nav a,
+nav .nav-action {
   display: flex;
   gap: 0.75rem;
   align-items: center;
@@ -102,6 +103,16 @@ nav a {
   color: #cce4df;
   text-decoration: none;
 }
+nav .nav-action {
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+nav .record-action {
+  background: #cceee5;
+  color: #103f3d;
+}
+nav .nav-action:hover { background: #245859; color: white; }
 nav a.active {
   background: #245859;
   color: white;
@@ -322,7 +333,7 @@ dialog::backdrop {
   .pagehead {
     align-items: start;
   }
-  nav a {
+  nav a, nav .nav-action {
     padding: 0.4rem;
   }
   .filters label {

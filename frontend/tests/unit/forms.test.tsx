@@ -77,6 +77,20 @@ it("formats zero, half-hour and multi-hour totals", () => {
   expect([0, 90, 120].map(duration)).toEqual(["0h 00m", "1h 30m", "2h 00m"]);
 });
 
+it("selects the newly created project for recording an activity", () => {
+  render(
+    <EntryForm
+      projects={[
+        { id: 1, name: "Existing", code: "EX" },
+        { id: 2, name: "New project", code: "NEW" },
+      ]}
+      projectId={2}
+      done={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole<HTMLSelectElement>("combobox").value).toBe("2");
+});
+
 it("preserves the current project when editing a historical entry", () => {
   render(
     <EntryForm

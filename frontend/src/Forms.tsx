@@ -115,10 +115,12 @@ const schema = z.object({
 export function EntryForm({
   entry,
   projects,
+  projectId,
   done,
 }: {
   entry?: Entry;
   projects: Project[];
+  projectId?: number;
   done: () => void;
 }) {
   const {
@@ -129,7 +131,7 @@ export function EntryForm({
   } = useForm<Draft>({
     defaultValues: {
       work_date: entry?.workDate || new Date().toLocaleDateString("en-CA"),
-      project_id: entry?.projectId || projects[0]?.id,
+      project_id: entry?.projectId ?? projectId ?? projects[0]?.id,
       activity: entry?.activity || "",
       duration_minutes: entry?.durationMinutes,
       notes: entry?.notes || "",

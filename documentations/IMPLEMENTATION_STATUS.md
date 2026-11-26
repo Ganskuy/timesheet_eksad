@@ -55,3 +55,11 @@ Use the `timesheet_` checkout for this shared database. Starting the sibling che
 ## Credential checks before publication — 26 November 2026
 
 The current local settings authenticated all four PostgreSQL roles over SCRAM, all three MongoDB accounts, and both Timesheet roles through login, current-account lookup and logout. A deliberately incorrect PostgreSQL credential failed authentication. The configured Grafana administrator authenticated in a disposable instance. The live stack reported UP, Flyway history remained at V4, and reconciliation matched two timesheets and 360 minutes. The final unit rerun passed. The staging check covers source and the placeholder-only environment template. Local credentials and backups are ignored.
+
+## Personal admin views, employee reports and project creation
+
+Admin Overview, Timesheets and My Reports use the signed-in admin's user ID. Users Reports provides an administrator-only PostgreSQL directory with project totals and a read-only employee overview. The directory uses the existing account display name and email. Both roles can record from the sidebar. Add Project is admin-only, and successful creation opens the recorder with the new active project selected.
+
+Flyway V6 grants the runtime role column-level project insert permission. Project insertion and its audit event commit in one transaction. The project code is normalized to uppercase, and concurrent requests with the same code produce one creation and one conflict. V5 is reserved for the separate account-lifecycle migration.
+
+The final `python3 main.py test --all` run passed 12 Java unit and architecture tests, 9 frontend unit tests, 4 Python unit tests, one real PostgreSQL integration test, 10 HTTP cases and five Playwright scenarios. The OpenAPI contract matched 14 paths. Service restart, CDC AT-06 through AT-09 and clean setup with backup and restore passed. Disposable reconciliation matched 10 records and 513 minutes with zero missing, extra or incorrect records. ESLint, Ruff and Java format checks passed.

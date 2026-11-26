@@ -21,7 +21,10 @@ export function clearPrivateData() {
   cache.getMutationCache().clear();
 }
 export class ApiError extends Error {
-  constructor(message: string, readonly fields: Record<string, string>) {
+  constructor(
+    message: string,
+    readonly fields: Record<string, string>,
+  ) {
     super(message);
   }
 }
@@ -53,7 +56,8 @@ export async function request<T>(
       if (path === "/me") return null as T;
       cache.setQueryData(["/me"], null);
     }
-    if(r.status===403 && path!=="/me") void cache.invalidateQueries({queryKey:["/me"]});
+    if (r.status === 403 && path !== "/me")
+      void cache.invalidateQueries({ queryKey: ["/me"] });
     let msg = "Request failed (" + r.status + ")";
     const fields: Record<string, string> = Object.create(null);
     try {
@@ -72,16 +76,22 @@ export async function request<T>(
     } catch {}
     throw new ApiError(msg, fields);
   }
-  if(r.status===204)return undefined as T;
-  const result=await r.json();
-  if(path==="/me"){
-    const prior=cache.getQueryData<User|null>(["/me"]);
-    if(prior && (prior.id!==result.id || prior.role!==result.role))clearPrivateData();
+  if (r.status === 204) return undefined as T;
+  const result = await r.json();
+  if (path === "/me") {
+    const prior = cache.getQueryData<User | null>(["/me"]);
+    if (prior && (prior.id !== result.id || prior.role !== result.role))
+      clearPrivateData();
   }
   return result as T;
 }
-export function useData<T>(path: string) {
-  return useQuery({ queryKey: [path], queryFn: () => request<T>(path),refetchOnWindowFocus:path==="/me" });
+export function useData<T>(path: string, enabled = true) {
+  return useQuery({
+    queryKey: [path],
+    queryFn: () => request<T>(path),
+    enabled,
+    refetchOnWindowFocus: path === "/me",
+  });
 }
 export function duration(minutes: number) {
   return (

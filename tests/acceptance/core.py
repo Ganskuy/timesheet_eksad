@@ -149,6 +149,77 @@ class Acceptance(unittest.TestCase):
         )
         self.client.call("GET", "/timesheets?size=101", status=400)
 
+    def test_project_provisioning_and_users_report_directory(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        code = "P-" + uuid.uuid4().hex[:20]
+        body = {"code": code, "name": "Delivery"}
+        self.client.call("POST", "/projects", body, 403)
+        self.client.call("GET", "/reports/users", status=403)
+        self.client.call("GET", f"/reports/users/{self.uid}", status=403)
+        self.admin.call("POST", "/projects", body | {"code": "$invalid"}, 400)
+        self.admin.call("GET", "/reports/users?size=51", status=400)
+
+        def create(admin):
+            try:
+                return admin.call("POST", "/projects", body, 201)
+            except AssertionError as exc:
+                if "received 409" not in str(exc):
+                    raise
+                return None
+
+        second_admin = Client()
+        second_admin.login(os.environ["ADMIN_EMAIL"], os.environ["ADMIN_PASSWORD"])
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(create, (self.admin, second_admin)))
+        created = [result for result in results if result]
+        self.assertEqual(len(created), 1)
+        project = created[0]
+        self.assertEqual(project["code"], code.upper())
+        self.assertIn(project, self.client.call("GET", "/projects"))
+        self.admin.call("POST", "/projects", body | {"code": code.upper()}, 409)
+        row = self.client.call(
+            "POST", "/timesheets", self.entry | {"project_id": project["id"]}, 201
+        )
+        admin_entry = self.admin.call(
+            "POST", "/timesheets", self.entry | {"project_id": project["id"]}, 201
+        )
+        try:
+            listing = self.admin.call("GET", "/reports/users?size=50")["users"]
+            by_id = {account["id"]: account for account in listing}
+            self.assertNotIn(admin_entry["userId"], by_id)
+            self.assertEqual(by_id[self.uid]["email"], self.email)
+            self.assertEqual(
+                by_id[self.uid]["projects"],
+                [
+                    {
+                        "userId": self.uid,
+                        "projectId": project["id"],
+                        "projectName": "Delivery",
+                        "entries": 1,
+                        "minutes": 90,
+                    }
+                ],
+            )
+            self.assertEqual(
+                self.admin.call("GET", f"/reports/users/{self.uid}")["id"], self.uid
+            )
+            self.admin.call(
+                "GET", f"/reports/users/{admin_entry['userId']}", status=404
+            )
+            personal = self.admin.call(
+                "GET", f"/reports/timesheets?user_id={admin_entry['userId']}"
+            )
+            self.assertTrue(
+                all(
+                    group["userId"] == admin_entry["userId"]
+                    for group in personal["groups"]
+                )
+            )
+        finally:
+            self.admin.call("DELETE", f"/timesheets/{admin_entry['id']}", status=204)
+            self.client.call("DELETE", f"/timesheets/{row['id']}", status=204)
+
     def test_missing_csrf(self):
         url = BASE + "/api/timesheets"
         req = request.Request(

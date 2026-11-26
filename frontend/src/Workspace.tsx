@@ -1,12 +1,6 @@
-import {Notice,LoadingRows} from "./components/shared/Feedback";
+import { Notice, LoadingRows } from "./components/shared/Feedback";
 import { useState, type ReactNode, useRef, useEffect } from "react";
-import {
-  Plus,
-  Clock3,
-  ListChecks,
-  Layers3,
-  ArrowDownToLine,
-} from "lucide-react";
+import { Clock3, ListChecks, Layers3, ArrowDownToLine } from "lucide-react";
 import {
   useData,
   request,
@@ -64,20 +58,35 @@ function exportReport(r: Report) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function Workspace({ user, view }: { user: User; view: string }) {
+export function Workspace({
+  user,
+  view,
+  ownerId = user.id,
+  title = view,
+}: {
+  user: User;
+  view: "Overview" | "Timesheets" | "Reports";
+  ownerId?: number;
+  title?: string;
+}) {
   const [filters, setFilters] = useState<Record<string, string>>({}),
     [page, setPage] = useState(0),
-    [editing, setEditing] = useState<Entry | "new">(),
+    [editing, setEditing] = useState<Entry>(),
     [detail, setDetail] = useState<Entry>(),
     [del, setDel] = useState<Entry>(),
     [feedback, setFeedback] = useState("");
-  const filtersQS = new URLSearchParams(
-    Object.entries(filters).filter(([, v]) => v),
-  ).toString();
+  const filtersQS = new URLSearchParams([
+    ["user_id", String(ownerId)],
+    ...Object.entries(filters).filter(([, v]) => v),
+  ]).toString();
   const projects = useData<Project[]>("/projects"),
-    report = useData<Report>("/reports/timesheets?" + filtersQS),
+    report = useData<Report>(
+      "/reports/timesheets?" + filtersQS,
+      view !== "Timesheets",
+    ),
     entries = useData<Entry[]>(
       "/timesheets?" + filtersQS + "&size=10&page=" + page,
+      view !== "Reports",
     );
   const filter = (k: string, v: string) => {
     setFilters({ ...filters, [k]: v });
@@ -86,17 +95,16 @@ export function Workspace({ user, view }: { user: User; view: string }) {
   const r = report.data,
     rows = entries.data || [],
     ps = projects.data || [];
-  const totals = new Map<string, number>();
+  const totals = new Map<number, { name: string; minutes: number }>();
   for (const g of r?.groups || [])
-    totals.set(g.projectName, (totals.get(g.projectName) || 0) + g.minutes);
+    totals.set(g.projectId, {
+      name: g.projectName,
+      minutes: (totals.get(g.projectId)?.minutes ?? 0) + g.minutes,
+    });
   return (
     <>
       <header className="pagehead">
-        <h1>{view}</h1>
-        <button className="primary" onClick={() => setEditing("new")}>
-          <Plus size={16} />
-          Record activity
-        </button>
+        <h1>{title}</h1>
       </header>
       <div className="filters">
         <label>
@@ -129,17 +137,6 @@ export function Workspace({ user, view }: { user: User; view: string }) {
             ))}
           </select>
         </label>
-        {user.role === "ADMIN" && (
-          <label>
-            User ID
-            <input
-              type="number"
-              min="1"
-              placeholder="All users"
-              onChange={(e) => filter("user_id", e.target.value)}
-            />
-          </label>
-        )}
       </div>
       {[projects, report, entries].map(
         (q, i) =>
@@ -149,12 +146,16 @@ export function Workspace({ user, view }: { user: User; view: string }) {
             </p>
           ),
       )}
-      {feedback && <Notice message={feedback} clear={()=>setFeedback("")}/>}
+      {feedback && <Notice message={feedback} clear={() => setFeedback("")} />}
       {view !== "Timesheets" && r && (
         <>
           <div className="stats">
             {[
-              [Clock3, "Recorded time", `${r.totalMinutes} min (${r.formatted})`],
+              [
+                Clock3,
+                "Recorded time",
+                `${r.totalMinutes} min (${r.formatted})`,
+              ],
               [ListChecks, "Activities", r.totalEntries],
               [Layers3, "Projects", totals.size],
             ].map(([I, title, val]) => {
@@ -185,11 +186,15 @@ export function Workspace({ user, view }: { user: User; view: string }) {
                   <table>
                     <thead>
                       <tr>
-                        {["User", "Project", "Activities", "Minutes", "Hours and minutes"].map(
-                          (x) => (
-                            <th key={x}>{x}</th>
-                          ),
-                        )}
+                        {[
+                          "User",
+                          "Project",
+                          "Activities",
+                          "Minutes",
+                          "Hours and minutes",
+                        ].map((x) => (
+                          <th key={x}>{x}</th>
+                        ))}
                       </tr>
                     </thead>
                     <tbody>
@@ -207,13 +212,13 @@ export function Workspace({ user, view }: { user: User; view: string }) {
                 </div>
               </>
             ) : (
-              Array.from(totals).map(([name, n]) => (
-                <div className="bar" key={name}>
+              Array.from(totals).map(([id, { name, minutes }]) => (
+                <div className="bar" key={id}>
                   <label>
                     {name}
-                    <b>{duration(n)}</b>
+                    <b>{duration(minutes)}</b>
                   </label>
-                  <progress value={n} max={r.totalMinutes} />
+                  <progress value={minutes} max={r.totalMinutes} />
                 </div>
               ))
             )}
@@ -234,7 +239,7 @@ export function Workspace({ user, view }: { user: User; view: string }) {
             </h2>
           </header>
           {entries.isPending ? (
-            <LoadingRows/>
+            <LoadingRows />
           ) : !rows.length ? (
             <p>No activities match these filters.</p>
           ) : (
@@ -303,12 +308,9 @@ export function Workspace({ user, view }: { user: User; view: string }) {
         </section>
       )}
       {editing && (
-        <Dialog
-          title={editing === "new" ? "Record activity" : "Edit activity"}
-          close={() => setEditing(undefined)}
-        >
+        <Dialog title="Edit activity" close={() => setEditing(undefined)}>
           <EntryForm
-            entry={editing === "new" ? undefined : editing}
+            entry={editing}
             projects={ps}
             done={() => {
               setEditing(undefined);

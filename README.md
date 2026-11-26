@@ -2,6 +2,8 @@
 
 A local, session-authenticated workspace for recording project activities and reporting work in minutes. Administrators manage accounts and inspect cross-user reports. Every edit and deletion requires ownership.
 
+The sidebar includes **Record activity** for both roles. Administrators have personal **Overview**, **Timesheets** and **My Reports** views. **Users Reports** lists employee totals and opens a read-only overview for the selected employee. **Add Project** creates an active project and opens the activity form with that project selected.
+
 ## Run locally
 
 Install Python 3.10+ and Docker with Compose 2.20+. Start Docker, open a terminal in the repository, then run:
