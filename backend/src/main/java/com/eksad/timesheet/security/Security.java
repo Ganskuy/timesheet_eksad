@@ -14,6 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Configuration
@@ -30,7 +31,18 @@ public class Security {
         .exceptionHandling(
             c ->
                 c.authenticationEntryPoint((q, r, e) -> error(r, 401))
-                    .accessDeniedHandler((q, r, e) -> error(r, 403)))
+                    .accessDeniedHandler(
+                        (q, r, e) -> {
+                          if (e instanceof CsrfException) {
+                            error(
+                                r,
+                                403,
+                                "Missing or invalid CSRF token. GET /api/auth/csrf and send"
+                                    + " X-CSRF-TOKEN with the matching session cookie.");
+                          } else {
+                            error(r, 403);
+                          }
+                        }))
         .authorizeHttpRequests(
             c ->
                 c.requestMatchers(
@@ -87,14 +99,12 @@ public class Security {
   }
 
   static void error(HttpServletResponse r, int status) throws IOException {
+    error(r, status, status == 401 ? "Sign in required" : "Access denied");
+  }
+
+  private static void error(HttpServletResponse r, int status, String detail) throws IOException {
     r.setStatus(status);
     r.setContentType("application/problem+json");
-    r.getWriter()
-        .write(
-            "{\"status\":"
-                + status
-                + ",\"detail\":\""
-                + (status == 401 ? "Sign in required" : "Access denied")
-                + "\"}");
+    r.getWriter().write("{\"status\":" + status + ",\"detail\":\"" + detail + "\"}");
   }
 }

@@ -154,7 +154,8 @@ class Acceptance(unittest.TestCase):
         with self.assertRaises(error.HTTPError) as denied:
             self.client.http.open(req)
         self.assertEqual(denied.exception.code, 403)
-        denied.exception.close()
+        with denied.exception as response:
+            self.assertIn("CSRF token", json.load(response)["detail"])
 
     def test_AT03_crud(self):
         c = self.client

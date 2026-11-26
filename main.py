@@ -86,10 +86,13 @@ def main():
         for line in (ROOT / ".env").read_text().splitlines()
         if line.strip() and not line.startswith("#")
     )
+    minimum_password_length = 10
     for key, value in env.items():
-        if key.endswith("_PASSWORD") and (value == "GENERATE" or len(value) < 12):
+        if key.endswith("_PASSWORD") and (
+            value == "GENERATE" or len(value) < minimum_password_length
+        ):
             parser.error(
-                f"Configure a unique secret of at least 12 characters for {key}"
+                f"Configure a unique secret of at least {minimum_password_length} characters for {key}"
             )
     if env.get("REPORT_SOURCE") not in ("postgresql", "mongodb"):
         parser.error("REPORT_SOURCE must be postgresql or mongodb")

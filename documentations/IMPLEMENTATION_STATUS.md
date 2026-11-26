@@ -21,3 +21,9 @@ The source and packaged API, frontend, worker and Grafana had zero high or criti
 The closing `test --all` run exited successfully from a fresh local copy with a new virtual environment. AT-10 passed independently. The [test results](artifacts/test-results/acceptance.txt), [Playwright workflow results](artifacts/playwright/workflows.txt) and [runtime health](artifacts/execution-evidence/health.txt) capture the final verification. The documentation index and all local document links were checked. A delivery-file review found no matches for the generated passwords in the local .env.
 
 A fresh local Git clone of implementation commit `6809d04` also passed the installation and backup/restore rehearsal. Its checkout contained no .env and generated its own seed credentials and volumes.
+
+## API login follow-up — 26 November 2026
+
+Login requests missing the CSRF header returned 403 for both seed accounts. Both accounts authenticated successfully with a token and its matching cookie. Swagger UI now fetches the token before same-origin API writes. Direct API requests with missing or invalid tokens receive an actionable 403. The OpenAPI drift check, nine HTTP security tests, and four browser scenarios passed locally, including Swagger sign-in and session verification for both roles.
+
+The local launcher now accepts `.env` passwords of at least 10 characters. Disposable validation checks confirmed rejection at 9 characters and acceptance at 10 and 11. `python3 main.py doctor --observability` passed with the current local configuration. That check validates configuration and ports. Database authentication is verified separately at startup.
