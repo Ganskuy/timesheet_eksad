@@ -73,6 +73,80 @@ it("associates a server validation error with the project field", async () => {
     vi.unstubAllGlobals();
   }
 });
+it("marks missing fields, focuses the first error and saves without notes", async () => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ token: "test-token" }))
+    .mockResolvedValueOnce(Response.json({ id: 15 }, { status: 201 }));
+  vi.stubGlobal("fetch", fetcher);
+  try {
+    const done = vi.fn();
+    render(
+      <EntryForm
+        projects={[{ id: 1, name: "Project A", code: "A" }]}
+        done={done}
+      />,
+    );
+    const date = screen.getByLabelText<HTMLInputElement>("Work date");
+    const project = screen.getByRole<HTMLSelectElement>("combobox", {
+      name: "Project",
+    });
+    const activity = screen.getByRole<HTMLInputElement>("textbox", {
+      name: "Activity",
+      exact: true,
+    });
+    const minutes = screen.getByRole<HTMLInputElement>("spinbutton", {
+      name: "Duration (minutes)",
+    });
+    const notes = screen.getByRole<HTMLTextAreaElement>("textbox", {
+      name: "Notes (optional)",
+    });
+    const save = screen.getByRole("button", { name: "Save entry" });
+    fireEvent.change(date, { target: { value: "" } });
+    fireEvent.change(project, { target: { value: "" } });
+    fireEvent.change(activity, { target: { value: "   " } });
+    fireEvent.click(save);
+    await waitFor(() => expect(screen.getAllByRole("alert")).toHaveLength(4));
+    expect(document.activeElement).toBe(date);
+    for (const [field, message] of [
+      [date, "Enter a work date."],
+      [project, "Select a project."],
+      [activity, "Enter an activity."],
+      [minutes, "Enter the duration in minutes."],
+    ] as const) {
+      expect(field.required).toBe(true);
+      expect(field.getAttribute("aria-invalid")).toBe("true");
+      expect(
+        document.getElementById(field.getAttribute("aria-describedby")!)
+          ?.textContent,
+      ).toBe(message);
+    }
+    expect(notes.required).toBe(false);
+    expect(fetcher).not.toHaveBeenCalled();
+
+    for (const [field, value] of [
+      [date, "2026-11-26"],
+      [project, "1"],
+      [activity, " Review "],
+      [minutes, "90"],
+    ] as const) {
+      fireEvent.change(field, { target: { value } });
+    }
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    fireEvent.click(save);
+    await waitFor(() => expect(done).toHaveBeenCalledOnce());
+    expect(fetcher.mock.calls[1][0]).toBe("/api/timesheets");
+    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({
+      work_date: "2026-11-26",
+      project_id: 1,
+      activity: "Review",
+      duration_minutes: 90,
+      notes: "",
+    });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 it("formats zero, half-hour and multi-hour totals", () => {
   expect([0, 90, 120].map(duration)).toEqual(["0h 00m", "1h 30m", "2h 00m"]);
 });

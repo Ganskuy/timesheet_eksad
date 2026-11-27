@@ -12,8 +12,8 @@ class PostgresIT {
   void migrationConstraintsAndRollback() throws SQLException {
     try (var pg =
         new PostgreSQLContainer(
-                System.getProperty("test.postgres.image", "postgres:16.13-bookworm"))
-            .withInitScript("test-roles.sql")) {
+            System.getProperty("test.postgres.image", "postgres:16.13-bookworm"))) {
+      pg.withInitScript("test-roles.sql");
       pg.start();
       var flyway =
           Flyway.configure().dataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword()).load();

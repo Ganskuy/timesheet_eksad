@@ -1,5 +1,7 @@
 import { Button } from "./components/ui/button";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ChevronDown } from "lucide-react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
@@ -98,20 +100,32 @@ export function Login() {
     </main>
   );
 }
-type Draft = {
-  work_date: string;
-  project_id: number;
-  activity: string;
-  duration_minutes: number;
-  notes: string;
-};
 const schema = z.object({
-  work_date: z.iso.date(),
-  project_id: z.number().int().positive(),
-  activity: z.string().trim().min(1).max(240),
-  duration_minutes: z.number().int().positive().max(2147483647),
+  work_date: z
+    .string()
+    .min(1, "Enter a work date.")
+    .pipe(z.iso.date("Enter a valid work date.")),
+  project_id: z.number("Select a project.").int().positive("Select a project."),
+  activity: z.string().trim().min(1, "Enter an activity.").max(240),
+  duration_minutes: z
+    .number("Enter the duration in minutes.")
+    .int("Enter a whole number of minutes.")
+    .min(1, "Enter at least 1 minute.")
+    .max(2147483647, "Enter at most 2,147,483,647 minutes."),
   notes: z.string().max(2000),
 });
+type Draft = z.infer<typeof schema>;
+
+function RequiredLabel({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <span>
+      <span id={id}>{children}</span>{" "}
+      <span className="required-marker" aria-hidden="true">
+        *
+      </span>
+    </span>
+  );
+}
 export function EntryForm({
   entry,
   projects,
@@ -123,12 +137,14 @@ export function EntryForm({
   projectId?: number;
   done: () => void;
 }) {
+  const id = useId();
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<Draft>({
+    resolver: zodResolver(schema),
     defaultValues: {
       work_date: entry?.workDate || new Date().toLocaleDateString("en-CA"),
       project_id: entry?.projectId ?? projectId ?? projects[0]?.id,
@@ -139,14 +155,15 @@ export function EntryForm({
   });
   function fieldProps(name: keyof Draft) {
     return {
+      "aria-labelledby": `${id}-${name}-label`,
       "aria-invalid": Boolean(errors[name]),
-      "aria-describedby": errors[name] ? `entry-${name}-error` : undefined,
+      "aria-describedby": errors[name] ? `${id}-${name}-error` : undefined,
     };
   }
   function fieldMessage(name: keyof Draft) {
     return (
       errors[name] && (
-        <span id={`entry-${name}-error`} role="alert">
+        <span id={`${id}-${name}-error`} role="alert">
           {errors[name]?.message}
         </span>
       )
@@ -154,18 +171,14 @@ export function EntryForm({
   }
   return (
     <form
+      className="entry-form"
+      noValidate
       onSubmit={handleSubmit(async (values) => {
-        const parsed = schema.safeParse(values);
-        if (!parsed.success) {
-          for (const i of parsed.error.issues)
-            setError(i.path[0] as keyof Draft, { message: i.message });
-          return;
-        }
         try {
           await request(
             "/timesheets" + (entry ? "/" + entry.id : ""),
             entry ? "PUT" : "POST",
-            parsed.data,
+            values,
           );
           await cache.invalidateQueries();
           done();
@@ -184,7 +197,7 @@ export function EntryForm({
       })}
     >
       <label>
-        Work date
+        <RequiredLabel id={`${id}-work_date-label`}>Work date</RequiredLabel>
         <input
           type="date"
           required
@@ -194,28 +207,32 @@ export function EntryForm({
         {fieldMessage("work_date")}
       </label>
       <label>
-        Project
-        <select
-          required
-          {...register("project_id", { valueAsNumber: true })}
-          {...fieldProps("project_id")}
-        >
-          {entry &&
-            !projects.some((project) => project.id === entry.projectId) && (
-              <option value={entry.projectId}>
-                Current project ({entry.projectId})
+        <RequiredLabel id={`${id}-project_id-label`}>Project</RequiredLabel>
+        <span className="project-select">
+          <select
+            required
+            {...register("project_id", { valueAsNumber: true })}
+            {...fieldProps("project_id")}
+          >
+            <option value="">Select a project</option>
+            {entry &&
+              !projects.some((project) => project.id === entry.projectId) && (
+                <option value={entry.projectId}>
+                  Current project ({entry.projectId})
+                </option>
+              )}
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
               </option>
-            )}
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+            ))}
+          </select>
+          <ChevronDown size={16} aria-hidden="true" />
+        </span>
         {fieldMessage("project_id")}
       </label>
       <label>
-        Activity
+        <RequiredLabel id={`${id}-activity-label`}>Activity</RequiredLabel>
         <input
           required
           maxLength={240}
@@ -225,7 +242,9 @@ export function EntryForm({
         {fieldMessage("activity")}
       </label>
       <label>
-        Duration (minutes)
+        <RequiredLabel id={`${id}-duration_minutes-label`}>
+          Duration (minutes)
+        </RequiredLabel>
         <input
           required
           type="number"
@@ -238,7 +257,9 @@ export function EntryForm({
         {fieldMessage("duration_minutes")}
       </label>
       <label>
-        Notes
+        <span id={`${id}-notes-label`}>
+          Notes <span className="optional-label">(optional)</span>
+        </span>
         <textarea
           maxLength={2000}
           {...register("notes")}

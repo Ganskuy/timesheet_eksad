@@ -104,15 +104,25 @@ nav .nav-action {
   text-decoration: none;
 }
 nav .nav-action {
-  border: 0;
+  justify-content: flex-start;
+  min-block-size: 44px;
+  border: 1px solid #79aaa5;
   background: transparent;
   text-align: left;
 }
+nav .nav-action svg {
+  flex: none;
+}
 nav .record-action {
+  border-color: transparent;
   background: #cceee5;
   color: #103f3d;
 }
 nav .nav-action:hover { background: #245859; color: white; }
+nav .nav-action:focus-visible {
+  outline: 2px solid #cceee5;
+  outline-offset: 2px;
+}
 nav a.active {
   background: #245859;
   color: white;
@@ -320,6 +330,18 @@ form {
   display: grid;
   gap: 0.9rem;
   margin-top: 1rem;
+}
+.entry-form :is(input, select) {
+  min-block-size: 2.5rem;
+}
+.entry-form :is(input, select, textarea)[aria-invalid="true"] {
+  border-color: #9d3429;
+}
+.entry-form .required-marker {
+  color: #9d3429;
+}
+.entry-form .optional-label {
+  font-weight: 400;
 }
 footer {
   justify-content: flex-end;

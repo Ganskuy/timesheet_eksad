@@ -71,3 +71,23 @@ The admin sidebar places Add Project between Record activity and Overview. The p
 The final `python3 main.py test --all` run passed 12 Java unit and architecture tests, 10 frontend unit tests, four Python unit tests, one PostgreSQL integration test, 10 HTTP cases and five Playwright scenarios. Browser coverage includes filter persistence for both roles and isolation between an administrator's own views and employee inspection. The 14-path OpenAPI contract check, backend and PostgreSQL restart test, and CDC AT-06 through AT-09 passed. Disposable reconciliation matched 10 records and 513 minutes with zero mismatches.
 
 The local deployment rebuilt and replaced the Nginx frontend container. The API, PostgreSQL, MongoDB and CDC containers kept their existing IDs, and all services reported healthy. The new frontend bundle was served at `http://localhost:8186`, Flyway history remained at V1–V4 and V6, and live reconciliation matched two timesheets and 360 minutes with zero mismatches.
+
+The Add Project follow-up gives the button a visible border and aligns its height, icon and label with Record activity. Ten frontend unit tests, lint and the production build passed. Chrome checks with stubbed API responses verified the layout at 1280px and 390px, keyboard focus and opening the project dialog. The frontend was redeployed locally, the updated stylesheet was served, and the application health check returned UP.
+
+An invalid date or reversed date range displays one validation message linked to both date controls. Result sections stay visible while filtered requests pause, and results load again when the date range is corrected. All 12 frontend unit tests, lint and the production build passed. Chrome checks against the deployed frontend with stubbed API responses verified single-message rendering, visible sections, and recovery in Overview, Timesheets and My Reports for both a reversed range and a six-digit year. Local health returned UP.
+
+## Record activity form
+
+The shared form aligns the project dropdown with the date and duration controls. Work date, Project, Activity, and Duration have required markers. Submitting missing values shows a message beside each affected field and focuses the first one. Notes are labeled optional. The date and project still use the existing defaults when available.
+
+All 13 frontend unit tests, lint, and the production build passed. All five Playwright scenarios passed against a disposable stack after the report test was updated to wait for its destination heading. Chrome checks against the deployed frontend with stubbed API responses verified dropdown alignment, missing-field feedback, and saving without notes for admin at 1280px and user at 390px. Local health returned UP, and PostgreSQL and MongoDB reconciled at three timesheets and 485 minutes with zero mismatches.
+
+## README dan deliverable PRD
+
+README utama menggunakan bahasa Indonesia dan mencakup versi dependensi, setup, konfigurasi, akun seed, serta perintah operasional dan pengujian. Indeks deliverable menautkan kode, kontrak API, model data, bukti acceptance test, catatan keputusan, keterbatasan, riwayat prompt, dan CDC. Versi serta perintah dicocokkan dengan manifest dan peluncur. Seluruh 35 tautan relatif ditemukan dan `git diff --check` lulus.
+
+Ringkasan model data kini menjelaskan tabel, kunci, relasi, dan batasan berdasarkan migrasi Flyway. README memberi ringkasan OpenAPI dan tautan ke Swagger serta panduan autentikasi. Pemeriksaan `python3 main.py test --security` mencocokkan 14 jalur pada kontrak OpenAPI dengan API di lingkungan uji terpisah dan meluluskan 10 pengujian HTTP.
+
+Panduan CDC berbahasa Indonesia mendokumentasikan cakupan proyeksi, alur snapshot dan WAL, lokasi kode sumber, konfigurasi pembaca, serta perintah rekonsiliasi dan uji CDC. Perintah dan cuplikan dicocokkan dengan repositori dan 21 tautan lokal ditemukan. Pembaruan dokumentasi ini merujuk pada bukti AT-06 sampai AT-09 yang sudah tercatat.
+
+Panduan flowchart end-to-end berbahasa Indonesia mencakup startup, autentikasi, transaksi timesheet, rekap, administrasi, dan CDC. Enam diagram Mermaid berhasil dirender ke SVG di Chrome dan 52 tautan lokal pada panduan ditemukan.

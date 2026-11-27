@@ -127,6 +127,9 @@ test("admin views are personal and user inspection is separate and read-only", a
   ).toHaveCount(0);
 
   await navigation.getByRole("link", { name: "Users Reports" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Users Reports", exact: true }),
+  ).toBeVisible();
   const employeeRow = page.getByRole("row").filter({ hasText: email });
   await expect(page.getByRole("table")).toBeVisible();
   while (!(await employeeRow.count())) {

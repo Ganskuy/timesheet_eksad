@@ -1,5 +1,5 @@
 import { Notice, LoadingRows } from "./components/shared/Feedback";
-import { useState, type ReactNode, useRef, useEffect } from "react";
+import { useState, type ReactNode, useRef, useEffect, useId } from "react";
 import {
   Clock3,
   ListChecks,
@@ -77,6 +77,21 @@ export function Workspace({
   title?: string;
 }) {
   const { filters, setFilter } = useWorkspaceFilters(`${view}:${ownerId}`);
+  const { date_from: from, date_to: through } = filters;
+  const [badInput, setBadInput] = useState({ from: false, through: false });
+  const dateFormat = /^\d{4}-\d{2}-\d{2}$/;
+  const invalidFrom = badInput.from || Boolean(from && !dateFormat.test(from));
+  const invalidThrough =
+    badInput.through || Boolean(through && !dateFormat.test(through));
+  const reversed = Boolean(from && through && from > through);
+  const dateError =
+    invalidFrom || invalidThrough
+      ? "Enter a valid date with a four-digit year."
+      : reversed
+        ? "Start date exceeds end date"
+        : undefined;
+  const invalidDates = Boolean(dateError);
+  const dateErrorId = useId();
   const [page, setPage] = useState(0),
     [editing, setEditing] = useState<Entry>(),
     [detail, setDetail] = useState<Entry>(),
@@ -89,18 +104,18 @@ export function Workspace({
   const projects = useData<Project[]>("/projects"),
     report = useData<Report>(
       "/reports/timesheets?" + filtersQS,
-      view !== "Timesheets",
+      !invalidDates && view !== "Timesheets",
     ),
     entries = useData<Entry[]>(
       "/timesheets?" + filtersQS + "&size=10&page=" + page,
-      view !== "Reports",
+      !invalidDates && view !== "Reports",
     );
   const filter = (k: Parameters<typeof setFilter>[0], v: string) => {
     setFilter(k, v);
     setPage(0);
   };
-  const r = report.data,
-    rows = entries.data || [],
+  const r = invalidDates ? undefined : report.data,
+    rows = invalidDates ? [] : entries.data || [],
     ps = projects.data || [];
   const totals = new Map<number, { name: string; minutes: number }>();
   for (const g of r?.groups || [])
@@ -118,7 +133,15 @@ export function Workspace({
           From
           <input
             type="date"
-            value={filters.date_from || ""}
+            aria-invalid={
+              invalidFrom || (reversed && !invalidThrough) || undefined
+            }
+            aria-describedby={dateError ? dateErrorId : undefined}
+            value={from ?? ""}
+            onInput={(e) => {
+              const bad = e.currentTarget.validity.badInput;
+              setBadInput((previous) => ({ ...previous, from: bad }));
+            }}
             onChange={(e) => filter("date_from", e.target.value)}
           />
         </label>
@@ -126,7 +149,15 @@ export function Workspace({
           Through
           <input
             type="date"
-            value={filters.date_to || ""}
+            aria-invalid={
+              invalidThrough || (reversed && !invalidFrom) || undefined
+            }
+            aria-describedby={dateError ? dateErrorId : undefined}
+            value={through ?? ""}
+            onInput={(e) => {
+              const bad = e.currentTarget.validity.badInput;
+              setBadInput((previous) => ({ ...previous, through: bad }));
+            }}
             onChange={(e) => filter("date_to", e.target.value)}
           />
         </label>
@@ -148,7 +179,12 @@ export function Workspace({
           </span>
         </label>
       </div>
-      {[projects, report, entries].map(
+      {dateError && (
+        <p id={dateErrorId} role="alert">
+          {dateError}
+        </p>
+      )}
+      {(invalidDates ? [projects] : [projects, report, entries]).map(
         (q, i) =>
           q.error && (
             <p key={i} role="alert">
@@ -157,28 +193,30 @@ export function Workspace({
           ),
       )}
       {feedback && <Notice message={feedback} clear={() => setFeedback("")} />}
-      {view !== "Timesheets" && r && (
+      {view !== "Timesheets" && (r || invalidDates) && (
         <>
-          <div className="stats">
-            {[
-              [
-                Clock3,
-                "Recorded time",
-                `${r.totalMinutes} min (${r.formatted})`,
-              ],
-              [ListChecks, "Activities", r.totalEntries],
-              [Layers3, "Projects", totals.size],
-            ].map(([I, title, val]) => {
-              const Icon = I as typeof Clock3;
-              return (
-                <article key={String(title)}>
-                  <Icon size={20} />
-                  <small>{String(title)}</small>
-                  <strong>{String(val)}</strong>
-                </article>
-              );
-            })}
-          </div>
+          {r && (
+            <div className="stats">
+              {[
+                [
+                  Clock3,
+                  "Recorded time",
+                  `${r.totalMinutes} min (${r.formatted})`,
+                ],
+                [ListChecks, "Activities", r.totalEntries],
+                [Layers3, "Projects", totals.size],
+              ].map(([I, title, val]) => {
+                const Icon = I as typeof Clock3;
+                return (
+                  <article key={String(title)}>
+                    <Icon size={20} />
+                    <small>{String(title)}</small>
+                    <strong>{String(val)}</strong>
+                  </article>
+                );
+              })}
+            </div>
+          )}
           <section>
             <header>
               <h2>
@@ -187,51 +225,52 @@ export function Workspace({
                   : "Project distribution"}
               </h2>
             </header>
-            {!r.groups.length ? (
-              <p>No recorded time for this period.</p>
-            ) : view === "Reports" ? (
-              <>
-                <div className="scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        {[
-                          "User",
-                          "Project",
-                          "Activities",
-                          "Minutes",
-                          "Hours and minutes",
-                        ].map((x) => (
-                          <th key={x}>{x}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {r.groups.map((g) => (
-                        <tr key={g.userId + "-" + g.projectId}>
-                          <td>{g.userName}</td>
-                          <td>{g.projectName}</td>
-                          <td>{g.entries}</td>
-                          <td>{g.minutes}</td>
-                          <td>{duration(g.minutes)}</td>
+            {r &&
+              (!r.groups.length ? (
+                <p>No recorded time for this period.</p>
+              ) : view === "Reports" ? (
+                <>
+                  <div className="scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          {[
+                            "User",
+                            "Project",
+                            "Activities",
+                            "Minutes",
+                            "Hours and minutes",
+                          ].map((x) => (
+                            <th key={x}>{x}</th>
+                          ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </>
-            ) : (
-              Array.from(totals).map(([id, { name, minutes }]) => (
-                <div className="bar" key={id}>
-                  <label>
-                    {name}
-                    <b>{duration(minutes)}</b>
-                  </label>
-                  <progress value={minutes} max={r.totalMinutes} />
-                </div>
-              ))
-            )}
-            {view === "Reports" && (
+                      </thead>
+                      <tbody>
+                        {r.groups.map((g) => (
+                          <tr key={g.userId + "-" + g.projectId}>
+                            <td>{g.userName}</td>
+                            <td>{g.projectName}</td>
+                            <td>{g.entries}</td>
+                            <td>{g.minutes}</td>
+                            <td>{duration(g.minutes)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              ) : (
+                Array.from(totals).map(([id, { name, minutes }]) => (
+                  <div className="bar" key={id}>
+                    <label>
+                      {name}
+                      <b>{duration(minutes)}</b>
+                    </label>
+                    <progress value={minutes} max={r.totalMinutes} />
+                  </div>
+                ))
+              ))}
+            {r && view === "Reports" && (
               <button onClick={() => exportReport(r)}>
                 <ArrowDownToLine size={15} /> Export CSV
               </button>
@@ -239,7 +278,9 @@ export function Workspace({
           </section>
         </>
       )}
-      {view === "Overview" && <Trend filters={filtersQS} />}
+      {view === "Overview" && (
+        <Trend filters={filtersQS} enabled={!invalidDates} />
+      )}
       {view !== "Reports" && (
         <section>
           <header>
@@ -247,63 +288,69 @@ export function Workspace({
               {view === "Overview" ? "Recent activities" : "Activity log"}
             </h2>
           </header>
-          {entries.isPending ? (
-            <LoadingRows />
-          ) : !rows.length ? (
-            <p>No activities match these filters.</p>
-          ) : (
-            <div className="scroll">
-              <table>
-                <thead>
-                  <tr>
-                    {["Activity", "Project", "Date", "Duration", ""].map(
-                      (x) => (
-                        <th key={x}>{x}</th>
-                      ),
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((e) => (
-                    <tr key={e.id}>
-                      <td>
-                        <button
-                          className="link"
-                          onClick={async () => {
-                            try {
-                              setDetail(
-                                await request<Entry>("/timesheets/" + e.id),
-                              );
-                            } catch (err) {
-                              setFeedback((err as Error).message);
-                            }
-                          }}
-                        >
-                          {e.activity}
-                        </button>
-                      </td>
-                      <td>
-                        {ps.find((p) => p.id === e.projectId)?.name ||
-                          e.projectId}
-                      </td>
-                      <td>{e.workDate}</td>
-                      <td>{duration(e.durationMinutes)}</td>
-                      <td>
-                        {user.id === e.userId && (
-                          <>
-                            <button onClick={() => setEditing(e)}>Edit</button>{" "}
-                            <button onClick={() => setDel(e)}>Delete</button>
-                          </>
-                        )}
-                      </td>
+          {!invalidDates &&
+            (entries.isPending ? (
+              <LoadingRows />
+            ) : !rows.length ? (
+              <p>No activities match these filters.</p>
+            ) : (
+              <div className="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      {["Activity", "Project", "Date", "Duration", ""].map(
+                        (x) => (
+                          <th key={x}>{x}</th>
+                        ),
+                      )}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  </thead>
+                  <tbody>
+                    {rows.map((e) => (
+                      <tr key={e.id}>
+                        <td>
+                          <button
+                            className="link"
+                            onClick={async () => {
+                              try {
+                                setDetail(
+                                  await request<Entry>("/timesheets/" + e.id),
+                                );
+                              } catch (err) {
+                                setFeedback((err as Error).message);
+                              }
+                            }}
+                          >
+                            {e.activity}
+                          </button>
+                        </td>
+                        <td>
+                          {ps.find((p) => p.id === e.projectId)?.name ||
+                            e.projectId}
+                        </td>
+                        <td>{e.workDate}</td>
+                        <td>{duration(e.durationMinutes)}</td>
+                        <td>
+                          {user.id === e.userId && (
+                            <>
+                              <button onClick={() => setEditing(e)}>
+                                Edit
+                              </button>{" "}
+                              <button onClick={() => setDel(e)}>Delete</button>
+                            </>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
           <footer>
-            <button disabled={!page} onClick={() => setPage(page - 1)}>
+            <button
+              disabled={invalidDates || !page}
+              onClick={() => setPage(page - 1)}
+            >
               Previous
             </button>
             <span>Page {page + 1}</span>

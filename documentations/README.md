@@ -28,6 +28,7 @@ Start with the [local setup](SETUP_GUIDE.md) or the [Indonesian assessment walkt
 
 ## Architecture
 
+- [Flowchart end-to-end dan lokasi kode](architecture/END_TO_END_FLOW.md)
 - [Component diagram](architecture/COMPONENT_DIAGRAM.md)
 - [Data flow diagram](architecture/DATA_FLOW_DIAGRAM.md)
 - [Dependency map](architecture/DEPENDENCY_MAP.md)
